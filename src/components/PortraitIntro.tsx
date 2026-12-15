@@ -19,7 +19,7 @@ export default function PortraitIntro({onContinue,contactEnabled}:{onContinue:()
   if(!root.current||reduced)return;
   const q=gsap.utils.selector(root);
   timeline.current=gsap.timeline({defaults:{ease:'power3.out'},onComplete:()=>{busy.current=false;setChanging(false);}})
-   .fromTo(q('.gift-lid'),{y:0,rotation:0},{y:parseFloat(getComputedStyle(root.current!).getPropertyValue('--lid-rise')) || -68,rotation:13,duration:.9,ease:'back.out(1.6)'},0)
+   .fromTo(q('.gift-lid'),{yPercent:0,rotation:0},{yPercent:-185,rotation:13,duration:.9,ease:'back.out(1.6)'},0)
    .fromTo(q('.ribbon-burst'),{clipPath:'circle(0% at 90% 82%)',scale:.86},{clipPath:'circle(150% at 90% 82%)',scale:1,duration:1.05},.08)
    .fromTo(q('.gift-spark'),{x:100,y:150,scale:.1,rotation:-160,opacity:0},{x:0,y:0,scale:1,rotation:0,opacity:1,duration:.95,stagger:.045,ease:'back.out(1.25)'},.14)
    .fromTo(q('.headline-letter'),{yPercent:120,rotation:9},{yPercent:0,rotation:0,duration:.75,stagger:.025,ease:'power4.out'},.12)
@@ -42,7 +42,7 @@ export default function PortraitIntro({onContinue,contactEnabled}:{onContinue:()
    .to(q('.headline-letter'),{yPercent:-120,rotation:-6,duration:.35,stagger:.012},0)
    .to(q('.season-sticker'),{scale:0,rotation:160,duration:.3},0)
    .to(q('.scene-description'),{y:-12,opacity:0,duration:.25},0)
-   .to(q('.gift-lid'),{y:0,rotation:0,duration:.35,ease:'power3.inOut'},.16)
+   .to(q('.gift-lid'),{yPercent:0,rotation:0,duration:.35,ease:'power3.inOut'},.16)
    .to(flood.current,{clipPath:`circle(${radius}px at ${x}px ${y}px)`,duration:.8,ease:'power2.inOut'},.48)
    .to(q('.gift-parcel'),{rotation:'+=360',scale:.94,duration:.65,ease:'power2.inOut'},.5)
    .call(()=>{gsap.set(q('.gift-parcel'),{clearProps:'transform'});active.current=next;setIndex(next);},[],1.3);
@@ -78,7 +78,7 @@ export default function PortraitIntro({onContinue,contactEnabled}:{onContinue:()
   <div className="portrait-dedication"><h1 id="portrait-title" aria-label={scene.lines.join(' ')}>{scene.lines.map((line,i)=><span className="headline-line" key={i}><span>{Array.from(line).map((letter,j)=><span className="headline-letter" key={j} aria-hidden="true" onPointerEnter={e=>{if(!busy.current&&!reduced)gsap.fromTo(e.currentTarget,{scaleY:.78,scaleX:1.12},{scaleY:1,scaleX:1,duration:.9,ease:'elastic.out(1,.35)'});}}>{letter===' '?'\u00a0':letter}</span>)}</span></span>)}</h1></div>
   <div className="christmas-hero-art"><ChristmasGift onShake={shake}/><span className="season-sticker">{scene.sticker[0]}<br/>{scene.sticker[1]}</span></div>
   <div className="hero-bottom"><p className="scene-description">{scene.description}</p><div className="hero-actions"><span className="letter-count">5 <span>letters to keep</span></span><button className="next-button" onClick={onContinue}>Unwrap your Christmas <ArrowRight size={18}/></button></div><p className="christmas-note">Not a confession. Just a little Christmas cheer.</p></div>
-  <nav className="scene-selector" aria-label="Christmas scenes"><button className="scene-arrow" onClick={()=>change(index-1)} disabled={changing} aria-label="Previous Christmas scene"><ArrowUp size={19}/></button><div className="scene-options">{scenes.map((item,i)=><button key={item.name} className={`scene-option ${i===index?'is-active':''}`} aria-label={item.name} aria-pressed={index===i} disabled={changing} onClick={()=>change(i)} style={{'--mini-color':item.gift,'--mini-ribbon':item.ribbon} as CSSProperties}><span className="mini-gift"><i/></span><span className="scene-option-name">{item.name}</span></button>)}</div><button className="scene-arrow" onClick={()=>change(index+1)} disabled={changing} aria-label="Next Christmas scene"><ArrowDown size={19}/></button></nav>
-  {contactEnabled&&<p className="visit-notice hero-visit">This keepsake notifies its creator when it is viewed. The visit notice includes no name or location. You can leave an optional reply at the end.</p>}
+  <nav className="scene-selector" aria-label="Christmas scenes"><button className="scene-arrow" onClick={()=>change(index-1)} disabled={changing} aria-label="Previous Christmas scene"><ArrowUp size={19}/></button><div className="scene-options">{scenes.map((item,i)=><button key={item.name} className={`scene-option ${i===index?'is-active':''}`} aria-label={item.name} aria-pressed={index===i} disabled={changing} onClick={()=>change(i)} style={{'--mini-color':item.gift,'--mini-ribbon':item.ribbon} as CSSProperties}><span className="mini-gift"><i/><b/></span><span className="scene-option-name">{item.name}</span></button>)}</div><button className="scene-arrow" onClick={()=>change(index+1)} disabled={changing} aria-label="Next Christmas scene"><ArrowDown size={19}/></button></nav>
+  {contactEnabled&&<p className="visit-notice hero-visit">This keepsake notifies its creator when it is viewed. No name or location is shared. Replies are optional.</p>}
  </motion.section>;
 }
