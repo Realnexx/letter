@@ -4,17 +4,12 @@ import { Snowflake } from 'lucide-react';
 import gsap from 'gsap';
 import ChristmasGift from './ChristmasGift';
 
-const scenes = [
- {name:'Christmas magic',lines:['MERRY','CHRISTMAS'],c1:'#2c765a',c2:'#103e30',gift:'#c72b43',ribbon:'#edc56d',sticker:['JUST','FOR YOU'],description:'Five letters. A little wonder. A Christmas greeting, wrapped just for you.'},
- {name:'Peace and joy',lines:['PEACE','& JOY'],c1:'#cb4550',c2:'#7d182b',gift:'#164d3c',ribbon:'#efca7c',sticker:['SHARE','THE JOY'],description:'A quiet pause in the festive rush. A few words of peace, joy and Christmas warmth.'},
- {name:'Warm wishes',lines:['WARM','WISHES'],c1:'#385e93',c2:'#172e54',gift:'#d6953f',ribbon:'#fff0cd',sticker:['SENT','WITH CARE'],description:'For cosy evenings, familiar voices, and all the little things that feel like home.'},
- {name:'Little wonders',lines:['LITTLE','WONDERS'],c1:'#674b7a',c2:'#332743',gift:'#d25c66',ribbon:'#f4d494',sticker:['A LITTLE','WONDER'],description:'The best gifts are sometimes the smallest: kindness, good company, and a reason to smile.'},
- {name:'Christmas light',lines:['KEEP','THE LIGHT'],c1:'#865025',c2:'#4d291b',gift:'#33745b',ribbon:'#f0c97c',sticker:['CARRY','IT WITH YOU'],description:'A little Christmas cheer to keep, and warm wishes for the year waiting ahead.'},
-];
+import { scenes } from '../data/gifts';
 type ThemeStyle = CSSProperties & Record<string,string>;
-export default function PortraitIntro({onContinue}:{onContinue:()=>void}) {
+export default function PortraitIntro({onContinue}:{onContinue:(chapter:number)=>void}) {
  const root=useRef<HTMLElement>(null);const flood=useRef<HTMLDivElement>(null);const busy=useRef(false);const active=useRef(0);const timeline=useRef<gsap.core.Timeline|null>(null);
  const [index,setIndex]=useState(0);const [changing,setChanging]=useState(false);const reduced=useReducedMotion();const scene=scenes[index];
+ const selected=useRef(0);
  const pose=useRef({open:1,turn:0,bounce:0}).current;
  useEffect(()=>()=>{gsap.killTweensOf(pose)},[pose]);
  const burst=useCallback(()=>{
@@ -34,6 +29,7 @@ export default function PortraitIntro({onContinue}:{onContinue:()=>void}) {
  const change=useCallback((next:number)=>{
   next=(next+scenes.length)%scenes.length;
   if(busy.current||next===active.current)return;
+  selected.current=next;
   if(reduced){active.current=next;setIndex(next);return;}
   busy.current=true;setChanging(true);timeline.current?.kill();
   const q=gsap.utils.selector(root);const art=root.current?.querySelector('.gift-parcel')?.getBoundingClientRect();
@@ -76,7 +72,7 @@ export default function PortraitIntro({onContinue}:{onContinue:()=>void}) {
  const touch=useRef<{x:number;y:number}|null>(null);
  const openGift=()=>{if(!reduced){
   gsap.timeline().to(pose,{bounce:1,duration:.19,ease:'power2.out',overwrite:'auto'}).to(pose,{bounce:0,duration:1.1,ease:'elastic.out(1,.36)'});
-  const q=gsap.utils.selector(root);gsap.fromTo(q('.gift-parcel'),{rotation:-14},{rotation:-9,duration:1,ease:'elastic.out(1,.25)'});gsap.fromTo(q('.gift-spark'),{y:-25},{y:0,duration:1.1,stagger:.02,ease:'elastic.out(1,.4)'});}onContinue();};
+  const q=gsap.utils.selector(root);gsap.fromTo(q('.gift-parcel'),{rotation:-14},{rotation:-9,duration:1,ease:'elastic.out(1,.25)'});gsap.fromTo(q('.gift-spark'),{y:-25},{y:0,duration:1.1,stagger:.02,ease:'elastic.out(1,.4)'});}onContinue(selected.current);};
  const style:ThemeStyle={'--scene-c1':scene.c1,'--scene-c2':scene.c2,'--gift-color':scene.gift,'--ribbon-color':scene.ribbon};
  return <motion.section ref={root} className="portrait-intro carousel-intro" aria-busy={changing} style={style} aria-labelledby="portrait-title" aria-roledescription="carousel" exit={reduced?{}:{opacity:0}} transition={{duration:.35}}
   onTouchStart={e=>{if(!(e.target as HTMLElement).closest('button,a'))touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}}

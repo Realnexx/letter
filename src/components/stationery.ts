@@ -1,3 +1,4 @@
+import { scenes } from '../data/gifts';
 import * as T from 'three';
 import gsap from 'gsap';
 
@@ -19,10 +20,12 @@ export function stationery(canvas:HTMLCanvasElement, fold?:Fold, chapter=0) {
   const art=document.createElement('canvas');
   art.width=1024;art.height=fold?610:1350;
   const ink=art.getContext('2d')!;
-  const accent=['#174d3b','#92253a','#27496b','#584064','#714222'][chapter];
+  const {gift, ribbon}=scenes[chapter];
+  const shade=(factor:number)=>new T.Color(gift).multiplyScalar(factor);
+  const accent=shade(.38).getStyle();
   ink.fillStyle=fold?'#fff6de':accent;
   ink.fillRect(0,0,1024,art.height);
-  ink.strokeStyle='#d8b260';ink.lineWidth=4;
+  ink.strokeStyle=fold?gift:ribbon;ink.lineWidth=4;
   for(const margin of [25,36])ink.strokeRect(margin,margin,1024-2*margin,art.height-2*margin);
   ink.textAlign='center';
   ink.fillStyle=fold?accent:'#ffebbe';
@@ -44,25 +47,25 @@ export function stationery(canvas:HTMLCanvasElement, fold?:Fold, chapter=0) {
   let update:()=>void;
   if(fold){
     camera.left=-1.25;camera.right=1.25;camera.top=1.68;camera.bottom=-.82;camera.updateProjectionMatrix();
-    const panel=(color:number,points:number[],z:number)=>{
+    const panel=(color:T.Color,points:number[],z:number)=>{
       const geo=new T.BufferGeometry();
       geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.computeVertexNormals();
       const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide}));
       mesh.position.z=z;group.add(mesh);return mesh;
     };
-    const back=new T.Mesh(new T.BoxGeometry(2,1.24,.03),new T.MeshStandardMaterial({color:0x123628}));
+    const back=new T.Mesh(new T.BoxGeometry(2,1.24,.03),new T.MeshStandardMaterial({color:shade(.28)}));
     group.add(back);
     const card=new T.Mesh(new T.PlaneGeometry(1.86,1.12),stock);
     group.add(card);
-    panel(0x216449,[-1,-.62,0,0,0,0,-1,.62,0],.06);
-    panel(0x20583f,[1,-.62,0,1,.62,0,0,0,0],.06);
-    panel(0x164a37,[-1,-.62,0,1,-.62,0,0,.085,.02],.07);
-    const flap=panel(0x317653,[-1,0,0,0,-.82,0,1,0,0],.105);
+    panel(shade(.82),[-1,-.62,0,0,0,0,-1,.62,0],.06);
+    panel(shade(.66),[1,-.62,0,1,.62,0,0,0,0],.06);
+    panel(shade(.5),[-1,-.62,0,1,-.62,0,0,.085,.02],.07);
+    const flap=panel(shade(1.15),[-1,0,0,0,-.82,0,1,0,0],.105);
     flap.position.y=.62;
     const seal=new T.Group();group.add(seal);seal.position.set(0,-.09,.15);
-    const wax=new T.Mesh(new T.CylinderGeometry(.169,.16,.053,48),new T.MeshStandardMaterial({color:0xaf233a,roughness:.34}));
+    const wax=new T.Mesh(new T.CylinderGeometry(.169,.16,.053,48),new T.MeshStandardMaterial({color:shade(.22),roughness:.34}));
     wax.rotation.x=Math.PI/2;seal.add(wax);
-    const gold=new T.MeshStandardMaterial({color:0xffcd65,metalness:.28,roughness:.3});
+    const gold=new T.MeshStandardMaterial({color:ribbon,metalness:.28,roughness:.3});
     const rim=new T.Mesh(new T.TorusGeometry(.134,.008,8,48),gold);
     rim.position.z=.03;seal.add(rim);
     for(let i=0;i<4;i++){

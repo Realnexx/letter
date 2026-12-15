@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 
-export default function Envelope({onOpen, effect}: {onOpen: () => void; effect: (kind: 'seal' | 'flap' | 'paper' | 'unfold') => void}) {
+export default function Envelope({onOpen, effect, chapter}: {chapter:number; onOpen: () => void; effect: (kind: 'seal' | 'flap' | 'paper' | 'unfold') => void}) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const fold=useRef({seal:0,flap:0,lift:0,zoom:0}).current;
   const root = useRef<HTMLButtonElement>(null);
@@ -15,10 +15,10 @@ export default function Envelope({onOpen, effect}: {onOpen: () => void; effect: 
     if(reduced)return;
     let cancelled=false,dispose:(()=>void)|undefined;
     import('./stationery').then(({stationery})=>{
-      if(!cancelled && canvas.current)dispose=stationery(canvas.current,fold);
+      if(!cancelled && canvas.current)dispose=stationery(canvas.current,fold,chapter);
     }).catch(()=>canvas.current?.removeAttribute('data-ready'));
     return()=>{cancelled=true;dispose?.()};
-  },[fold,reduced]);
+  },[fold,reduced,chapter]);
   const open = () => {
     if (opening || !root.current) return;
     setOpening(true); effect('seal');

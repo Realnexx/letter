@@ -1,3 +1,4 @@
+import { scenes } from './data/gifts';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Volume2, VolumeX, Settings2, X, BookOpen, Film, RotateCcw, Mail, Check, Snowflake } from 'lucide-react';
@@ -42,7 +43,8 @@ export default function App() {
   }, [chapter, stage, collection, showSettings, changeChapter]);
   const restart = () => {setStage('portrait'); setChapter(0); setCollection(false);};
 
-  return <div className={`experience ${stage} ${reading ? 'reading-mode' : 'cinematic-mode'}`}>
+  const theme = scenes[chapter];
+  return <div style={{'--wrap':theme.gift,'--trim':theme.ribbon} as React.CSSProperties} className={`experience ${stage} ${reading ? 'reading-mode' : 'cinematic-mode'}`}>
     <a className="skip-link" href="#main">Skip to letter</a>
     <header className="site-header"><button className="brand" onClick={restart} aria-label="Return to the Christmas introduction"><span className="brand-monogram">c.</span><span>A Christmas for you<span className="brand-subtitle">A CHRISTMAS KEEPSAKE</span></span></button>
       <div className="header-actions"><button className="sound-toggle" onClick={() => setMuted(!muted)} aria-label={muted ? 'Enable sound' : 'Mute sound'} aria-pressed={!muted}>{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}<span>Sound {muted ? 'off' : 'on'}</span></button><span className="header-divider"/><button className="icon-button" onClick={() => setShowSettings(!showSettings)} aria-label="Sound settings" aria-expanded={showSettings}><Settings2 size={18}/></button></div>
@@ -50,10 +52,10 @@ export default function App() {
     {showSettings && <aside className="settings-panel" aria-label="Sound settings"><div className="settings-heading"><h2>Make yourself comfortable</h2><button className="icon-button" onClick={() => setShowSettings(false)} aria-label="Close sound settings"><X size={18}/></button></div><label className="volume-label">Volume <input aria-label="Volume" type="range" min="0" max="1" step=".05" value={volume} onChange={e => setVolume(Number(e.target.value))}/></label><label className="check-label"><input type="checkbox" checked={effects} onChange={e => setEffects(e.target.checked)}/> Gentle sound effects</label><label className="check-label"><input type="checkbox" checked={music} onChange={e => setMusic(e.target.checked)}/> Background music</label>{music && <div className="music-status"><p>{ambience.status === 'blocked' ? 'Music begins after your first tap.' : ambience.status === 'error' ? 'Music could not load. Try the next track.' : muted ? 'Music is muted.' : 'Gentle Christmas music, on repeat.'}</p><div><span>{ambience.track.title}</span></div></div>}<a className="music-credit-link" href="/music-credits.html" target="_blank" rel="noreferrer">Music credits</a></aside>}
     <main id="main" tabIndex={-1}>
       <AnimatePresence mode="wait">
-        {stage === 'portrait' && <PortraitIntro key="portrait" onContinue={() => {void import('./components/Letter');void import('./components/stationery'); effect('page'); setStage('welcome'); window.scrollTo({top:0});}}/>}
+        {stage === 'portrait' && <PortraitIntro key="portrait" onContinue={gift => {setChapter(gift);void import('./components/Letter');void import('./components/stationery'); effect('page'); setStage('welcome'); window.scrollTo({top:0});}}/>}
         {stage === 'welcome' && <motion.section key="welcome" className="welcome-screen" exit={{opacity: 0}} transition={{duration: reduced ? 0 : .3}}>
-          <div className="welcome-heading"><h1>A CHRISTMAS<br/><em>LETTER FOR YOU.</em></h1><p>Five little gifts. One very special Christmas.<br/>A Christmas wish, waiting to be opened.</p></div>
-          <Envelope onOpen={() => setStage('letters')} effect={effect}/>
+          <div className="welcome-heading"><h1>A CHRISTMAS<br/><em>LETTER FOR YOU.</em></h1><p>Gift 0{chapter + 1} of 05<br/>{messages[chapter].title}</p></div>
+          <Envelope chapter={chapter} onOpen={() => setStage('letters')} effect={effect}/>
           <div className="welcome-bottom"><Snowflake className="tiny-flower" aria-hidden="true" size={30}/><p>Take a breath. Take your time.<br/><span>This moment is just for you.</span></p></div>
           <div className="side-note" aria-hidden="true">A FEW WORDS, A WHOLE LOT OF LOVE</div>
         </motion.section>}

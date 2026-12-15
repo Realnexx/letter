@@ -216,3 +216,38 @@
 .welcome-screen{background:radial-gradient(ellipse at 50% 52%,#fffdf4,#fff5e8 67%,#f8ead6)}
 .welcome-screen .open-invitation{color:#174d3b;font-weight:500;letter-spacing:.12em}
 .letter-paper .chapter-ornament{color:#b82c3c}
+
+/* Use the wrapping paper and ribbon of the current chapter throughout the stationery. */
+.experience:is(.welcome,.letters) {
+  --ink:color-mix(in srgb,var(--wrap) 68%,#200e13);
+  --paper:color-mix(in srgb,var(--wrap) 5%,#fffcf3);
+  --wine:var(--ink);
+  --line:color-mix(in srgb,var(--wrap) 23%,transparent);
+  background:var(--paper);
+  color:var(--ink);
+}
+.welcome .welcome-screen {
+  background:radial-gradient(ellipse at center,#fffdf5,var(--paper) 65%,color-mix(in srgb,var(--wrap) 13%,#fff8ef));
+}
+.welcome .welcome-heading h1 em,.welcome .open-invitation,.welcome .tiny-flower,
+.letters .letter-title-row h1,.letters .letter-greeting,.letters .signature,.letters .chapter-link.selected,
+.letters .chapter-ornament,.letters .note-number,.letters .wish-star,
+.experience:is(.welcome,.letters) .brand-monogram {color:var(--ink)}
+.welcome .envelope-back,.welcome .envelope-front {background:var(--ink)}
+.welcome .envelope-left {background:linear-gradient(135deg,var(--wrap),var(--ink))}
+.welcome .envelope-right {background:linear-gradient(225deg,var(--wrap),var(--ink))}
+.welcome .flap {background:linear-gradient(165deg,color-mix(in srgb,var(--wrap) 84%,white),var(--wrap))}
+.welcome .insert {color:var(--ink);background:var(--paper)}
+.welcome .seal {background:var(--ink);border-color:var(--trim)}
+.welcome .seal-letter {color:var(--trim)}
+.letters .letter-paper {
+  border-top:6px solid var(--wrap);
+  background:linear-gradient(160deg,var(--paper),#fffdf7 60%,var(--paper));
+  box-shadow:0 14px 42px color-mix(in srgb,var(--wrap) 13%,transparent);
+}
+.letters .letter-paper::after,.letters .fine-rule {background:linear-gradient(90deg,var(--wrap),var(--trim))}
+.letters .letter-body,.letters .scrapbook .appreciation {color:color-mix(in srgb,var(--wrap) 32%,#241b19)}
+.letters .scrapbook .appreciation {background:color-mix(in srgb,var(--wrap) 9%,#fffdf7)}
+.letters .chapter-ornament {border-color:var(--wrap)}
+.letters .chapter-link.selected::before,.letters .next-button {background:var(--ink)}
+.letters .next-button:hover {background:color-mix(in srgb,var(--ink) 85%,black)}
