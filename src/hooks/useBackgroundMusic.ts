@@ -22,7 +22,7 @@ export function useBackgroundMusic(enabled: boolean, paused: boolean, volume: nu
       },
       onplay: () => {if (alive) {if (!allowed()) audio.pause(); else setStatus('playing');}},
       onpause: () => {if (alive) setStatus('paused');},
-      onend: () => {if (alive) setIndex(i => (i+1)%musicTracks.length);},
+      onend: () => {if (!alive) return; if (musicTracks.length === 1) {if (allowed()) audio.play();} else setIndex(i => (i+1)%musicTracks.length);},
       onplayerror: () => {if (alive) setStatus('blocked');},
       onloaderror: () => {
         if (!alive) return;

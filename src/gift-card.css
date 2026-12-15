@@ -32,3 +32,6 @@ form{margin-top:40px}label{display:block;font-size:13px;margin-bottom:10px}input
  .studio-layout,.card-preview{display:block!important;margin:0!important;padding:0!important;width:2in;height:3.5in;max-width:none;position:static;float:none}
  .gift-card{transform:none;width:2in;height:3.5in;box-shadow:none;break-inside:avoid}
 }
+/* Christmas print edition. The 2 × 3.5 inch size and top-left A4 placement stay exact. */
+:root{background:#fff5e8;color:#174d3b}.studio-header a{color:#174d3b}.studio-tools h1 em{color:#b82c3c}.primary-button{background:#174d3b;color:#fff5e8}.gift-card{background:#fff5e8;color:#174d3b}.card-frame{border-color:#c18d39;outline-color:#c18d3966}.card-monogram{border-color:#b82c3c;color:#b82c3c}.card-frame h2{color:#174d3b}.small-rule{background:#b82c3c}.card-message{font-size:12px;line-height:16px}.card-script{font-size:13px;line-height:20px;color:#b82c3c}.card-bottom{font-size:7px;color:#174d3b}.scan-label{color:#174d3b}.field-help,.print-help,#card-status{color:#536958}
+@media print{:root{background:#fff}html,body{background:#fff}}

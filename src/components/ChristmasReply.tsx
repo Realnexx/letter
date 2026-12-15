@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Send, Check } from 'lucide-react';
 import { submitContact } from '../utils/contact';
 
-export default function BirthdayReply({enabled,endpoint}:{enabled:boolean | null;endpoint?:string}) {
+export default function ChristmasReply({enabled,endpoint}:{enabled:boolean | null;endpoint?:string}) {
   const [name,setName]=useState('');
   const [message,setMessage]=useState('');
   const [consent,setConsent]=useState(false);
@@ -11,7 +11,7 @@ export default function BirthdayReply({enabled,endpoint}:{enabled:boolean | null
   const [error,setError]=useState('');
   const id=useRef<string | null>(null);
   const locked=status==='sending'||status==='sent';
-  return <section className="birthday-reply" aria-labelledby="reply-title"><h2 id="reply-title">A little note back?</h2><p>Only if you feel like it. Your words will go privately to the person who made this for you.</p>
+  return <section className="christmas-reply" aria-labelledby="reply-title"><h2 id="reply-title">A little note back?</h2><p>Only if you feel like it. Your words will go privately to the person who made this for you.</p>
     {enabled===null?<p role="status">Preparing your reply…</p>:!enabled?<p className="reply-unavailable" role="status">Replies aren’t available right now. You can still enjoy every letter.</p>:status==='sent'?<div className="reply-sent" role="status"><Check size={21}/><span>Your note has been sent. Thank you for writing back.</span></div>:<form onSubmit={async e=>{
       e.preventDefault();if(locked||!consent||!message.trim()||!endpoint)return;
       setStatus('sending');setError('');id.current ??= crypto.randomUUID();

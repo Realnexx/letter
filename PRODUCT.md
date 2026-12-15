@@ -1,2 +1,9 @@
 # Product
-A Letter for Her is a private-feeling, publicly hostable static birthday letter experience. The visitor opens a sealed envelope and reads exactly five configurable chapters, with optional supplied narration and a replayable finale. Personal facts, memories, photos and recordings must come from the owner. Sample content remains clearly identified until replaced. A small Vercel endpoint exposes a public opaque FormSubmit address after activation. The browser sends anonymous visit notices and consented birthday replies directly to FormSubmit; no email address is exposed. There is no database or visitor authentication. The email integration remains disabled until FormSubmit email activation is confirmed.
+
+A small anonymous Christmas greeting, delivered as a web keepsake or printed QR invitation.
+
+The visitor unwraps a gift, opens an envelope, reads five Christmas letters and reaches a final wish with an optional reply. Music repeats throughout; sound settings remain available. No voice recordings, personal name or photograph are included.
+
+The existing optional visit notification is disclosed on the introduction. Replies are voluntary. A visit notification does not identify the viewer.
+
+The print studio creates an on-device QR code for a public HTTPS destination and exports a printable card without changing the published destination.

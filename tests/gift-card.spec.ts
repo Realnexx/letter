@@ -5,18 +5,18 @@ import { readFileSync } from 'node:fs';
 
 test('gift card rejects local links and generates a decodable downloadable QR', async ({page}) => {
   await page.goto('/gift-card.html');
-  await expect(page.locator('#recipient-name')).toHaveText('Kimberly Ann');
+  await expect(page.locator('#recipient-name')).toHaveText('you');
   await expect(page.getByRole('button',{name:'Print / save PDF',exact:true})).toBeDisabled();
   await page.getByLabel('Published website link').fill('https://localhost:5173/');
-  await page.getByRole('button',{name:'Create her QR code'}).click();
+  await page.getByRole('button',{name:'Create QR code'}).click();
   await expect(page.getByRole('status')).toContainText('public HTTPS');
   await page.getByLabel('Published website link').fill('https://github.com/Realnexx/letter');
-  await page.getByRole('button',{name:'Create her QR code'}).click();
+  await page.getByRole('button',{name:'Create QR code'}).click();
   await expect(page.getByRole('status')).toContainText('source-code link');
   // A fixture URL tests encoding only; it is never saved as the real gift link.
-  const target='https://example.com/kimberly-ann';
+  const target='https://example.com/christmas';
   await page.getByLabel('Published website link').fill(target);
-  await page.getByRole('button',{name:'Create her QR code'}).click();
+  await page.getByRole('button',{name:'Create QR code'}).click();
   await expect(page.locator('#qr-image')).toBeVisible();
   const src=await page.locator('#qr-image').getAttribute('src');
   const png=PNG.sync.read(Buffer.from(src!.split(',')[1],'base64'));
@@ -25,7 +25,7 @@ test('gift card rejects local links and generates a decodable downloadable QR', 
   const downloadEvent=page.waitForEvent('download');
   await page.getByRole('button',{name:'Download card · PNG',exact:true}).click();
   const download=await downloadEvent;
-  expect(download.suggestedFilename()).toBe('kimberly-ann-birthday-card.png');
+  expect(download.suggestedFilename()).toBe('christmas-card.png');
   const cardBytes=readFileSync((await download.path())!);const card=PNG.sync.read(cardBytes);
   expect([card.width,card.height]).toEqual([600,1050]);
   expect(jsQR(new Uint8ClampedArray(card.data),card.width,card.height)?.data).toBe(target);
