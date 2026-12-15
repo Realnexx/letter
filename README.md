@@ -23,9 +23,9 @@ Open `/gift-card.html`, enter the published HTTPS website address and create the
 
 Published site: https://letter-ten-theta.vercel.app/
 
-## Optional visit notice and reply
+## Optional reply
 
-The existing Vercel `api/contact` endpoint exposes an activated opaque FormSubmit endpoint. Set `FORMSUBMIT_FORM_ID` and `FORMSUBMIT_ACTIVATED=true` in Vercel. The visitor sees a disclosure and can leave an optional reply at the end. A visit notice is not proof of who opened the page. Add `?preview=1` to suppress visit notices during review. Local preview has no server endpoint.
+The existing Vercel `api/contact` endpoint exposes an activated opaque FormSubmit endpoint. Set `FORMSUBMIT_FORM_ID` and `FORMSUBMIT_ACTIVATED=true` in Vercel. Visitors can send an optional reply at the end. Opening the site sends no visit alert. Local preview has no server endpoint.
 
 ## Checks and deployment
 

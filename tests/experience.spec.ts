@@ -4,7 +4,7 @@ test('complete keepsake journey with controls and replay', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
-  await page.getByRole('button',{name:'Unwrap your Christmas',exact:true}).click();
+  await page.getByRole('button',{name:'Open the Christmas gift',exact:true}).click();
   await expect(page.getByRole('heading', {name: /LETTER FOR YOU/})).toBeVisible();
   await page.getByRole('button',{name:'Open your Christmas letter'}).click();
   await expect(page.locator('#letter-title')).toHaveText('A little Christmas magic', {timeout:10000});
@@ -29,7 +29,7 @@ test('complete keepsake journey with controls and replay', async ({ page }) => {
   await page.getByRole('button',{name:'One final wish',exact:true}).click();
   await expect(page.getByRole('heading',{name:/Christmas with you/})).toBeVisible();
   await page.getByRole('button',{name:'Open it all again',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Unwrap your Christmas',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Open the Christmas gift',exact:true})).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -38,7 +38,7 @@ for (const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:900});
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto('/');
-  await page.getByRole('button',{name:'Unwrap your Christmas',exact:true}).click();
+  await page.getByRole('button',{name:'Open the Christmas gift',exact:true}).click();
     await expect(page.getByRole('button',{name:'Open your Christmas letter'})).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path:`test-results/welcome-${width}.png`,fullPage:true});
@@ -59,7 +59,7 @@ for (const width of [320,390,768,1440]) {
 test('opening letter stays opaque and in front of the welcome copy', async ({page}) => {
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/');
-  await page.getByRole('button',{name:'Unwrap your Christmas',exact:true}).click();
+  await page.getByRole('button',{name:'Open the Christmas gift',exact:true}).click();
   await page.getByRole('button',{name:'Open your Christmas letter'}).click();
   await expect(page.locator('.envelope')).toBeDisabled();
   await expect(page.locator('.envelope')).toHaveCSS('opacity','1');

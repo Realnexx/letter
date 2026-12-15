@@ -4,22 +4,13 @@ test('five scenes pull back, flood and burst; controls wrap and letters remain a
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/?preview=1');
  await expect(page.locator('#portrait-title')).toHaveAccessibleName('MERRY CHRISTMAS');
- await page.getByRole('button',{name:'Peace and joy',exact:true}).click();
- await expect(page.locator('#portrait-title')).toHaveAccessibleName('PEACE & JOY');
- await expect(page.getByRole('button',{name:'Peace and joy',exact:true})).toBeEnabled();
- await expect(page.getByRole('button',{name:'Peace and joy',exact:true})).toHaveAttribute('aria-pressed','true');
- await page.screenshot({path:'test-results/carousel-red-desktop.png'});
- for(const name of ['Warm wishes','Little wonders','Christmas light']){
-  await page.getByRole('button',{name,exact:true}).click();
-  await expect(page.getByRole('button',{name,exact:true})).toBeEnabled();
-  await expect(page.getByRole('button',{name,exact:true})).toHaveAttribute('aria-pressed','true');
+ for(const title of ['PEACE & JOY','WARM WISHES','LITTLE WONDERS','KEEP THE LIGHT','MERRY CHRISTMAS']){
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#portrait-title')).toHaveAccessibleName(title);
+  await expect(page.locator('.carousel-intro')).toHaveAttribute('aria-busy','false');
  }
- await page.getByRole('button',{name:'Next Christmas scene',exact:true}).click();
- await expect(page.locator('#portrait-title')).toHaveAccessibleName('MERRY CHRISTMAS');
- await expect(page.getByRole('button',{name:'Christmas magic',exact:true})).toBeEnabled();
- await page.getByRole('button',{name:'Shake the Christmas gift',exact:true}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight)).toBe(true);
- await page.getByRole('button',{name:'Unwrap your Christmas',exact:true}).click();
+ await page.getByRole('button',{name:'Open the Christmas gift',exact:true}).click();
  await expect(page.getByRole('button',{name:'Open your Christmas letter',exact:true})).toBeVisible();
  expect(errors).toEqual([]);
 });
@@ -28,22 +19,23 @@ for(const [width,height] of [[320,568],[375,812],[844,390],[320,667],[390,844],[
   await page.route('**/api/contact',route=>route.fulfill({json:{enabled:true,endpoint:'https://example.invalid'}}));
   await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/?preview=1');
-  await expect(page.locator('.hero-visit')).toBeVisible();
+  await expect(page.locator('.hero-visit,.hero-actions,.christmas-note')).toHaveCount(0);
   await page.evaluate(()=>document.fonts.ready);
   await expect(page.locator('.box-front')).toBeInViewport();
   const overlaps=await page.evaluate(()=>{
-   const boxes=['#portrait-title','.hero-visit','.scene-description','.scene-selector','.hero-actions','.box-front'].map(selector=>document.querySelector(selector)!.getBoundingClientRect());
+   const boxes=['#portrait-title','.scene-description','.box-front'].map(selector=>document.querySelector(selector)!.getBoundingClientRect());
    return boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top));
   });
   expect(overlaps).toBe(false);
-  await expect(page.getByRole('button',{name:'Unwrap your Christmas',exact:true})).toBeInViewport();
+  await expect(page.getByRole('button',{name:'Open the Christmas gift',exact:true})).toBeInViewport();
   const dimensions=await page.evaluate(()=>({height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth,innerHeight,innerWidth}));
   expect(dimensions.height).toBeLessThanOrEqual(height);expect(dimensions.width).toBeLessThanOrEqual(width);
   const heading=await page.locator('#portrait-title').boundingBox();expect(heading!.x+heading!.width).toBeLessThanOrEqual(width+5);
   await page.screenshot({path:`test-results/carousel-${width}-${height}.png`});
   await page.locator('#main').focus();await page.keyboard.press('ArrowRight');
   await expect(page.locator('#portrait-title')).toHaveAccessibleName('PEACE & JOY');
-  await page.getByRole('button',{name:'Christmas light',exact:true}).click();
+  await page.getByRole('button',{name:'Gift 5 of 5'}).click();
+  await expect(page.locator('.scene-option[aria-pressed=true]')).toHaveAccessibleName('Gift 5 of 5');
   await expect(page.locator('#portrait-title')).toHaveAccessibleName('KEEP THE LIGHT');
  });
 }
@@ -69,10 +61,10 @@ test('WebGL gift renders, changes colour and keeps a usable fallback on context 
  const canvas=page.locator('.parcel-render');
  await expect(canvas).toHaveAttribute('data-ready','true',{timeout:12000});
  await expect(page.locator('.parcel-model')).toBeHidden();
- await page.getByRole('button',{name:'Peace and joy',exact:true}).click();
+ await page.keyboard.press('ArrowRight');
  await expect(canvas).toHaveAttribute('data-color','#164d3c');
  await canvas.evaluate(el=>el.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
  await expect(page.locator('.parcel-model')).toBeVisible();
- await page.getByRole('button',{name:'Unwrap your Christmas'}).click();
+ await page.getByRole('button',{name:'Open the Christmas gift'}).click();
  await expect(page.getByRole('button',{name:'Open your Christmas letter'})).toBeVisible();
 });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, ArrowUp, ArrowDown, Snowflake } from 'lucide-react';
+import { Snowflake } from 'lucide-react';
 import gsap from 'gsap';
 import ChristmasGift from './ChristmasGift';
 
@@ -12,7 +12,7 @@ const scenes = [
  {name:'Christmas light',lines:['KEEP','THE LIGHT'],c1:'#865025',c2:'#4d291b',gift:'#33745b',ribbon:'#f0c97c',sticker:['CARRY','IT WITH YOU'],description:'A little Christmas cheer to keep, and warm wishes for the year waiting ahead.'},
 ];
 type ThemeStyle = CSSProperties & Record<string,string>;
-export default function PortraitIntro({onContinue,contactEnabled}:{onContinue:()=>void;contactEnabled:boolean|null}) {
+export default function PortraitIntro({onContinue}:{onContinue:()=>void}) {
  const root=useRef<HTMLElement>(null);const flood=useRef<HTMLDivElement>(null);const busy=useRef(false);const active=useRef(0);const timeline=useRef<gsap.core.Timeline|null>(null);
  const [index,setIndex]=useState(0);const [changing,setChanging]=useState(false);const reduced=useReducedMotion();const scene=scenes[index];
  const pose=useRef({open:1,turn:0,bounce:0}).current;
@@ -74,19 +74,20 @@ export default function PortraitIntro({onContinue,contactEnabled}:{onContinue:()
   return()=>{cancelAnimationFrame(frame);element.removeEventListener('pointermove',pointer);element.removeEventListener('pointerleave',leave);};
  },[reduced]);
  const touch=useRef<{x:number;y:number}|null>(null);
- const shake=()=>{if(reduced||busy.current)return;
+ const openGift=()=>{if(!reduced){
   gsap.timeline().to(pose,{bounce:1,duration:.19,ease:'power2.out',overwrite:'auto'}).to(pose,{bounce:0,duration:1.1,ease:'elastic.out(1,.36)'});
-  const q=gsap.utils.selector(root);gsap.fromTo(q('.gift-parcel'),{rotation:-14},{rotation:-9,duration:1,ease:'elastic.out(1,.25)'});gsap.fromTo(q('.gift-spark'),{y:-25},{y:0,duration:1.1,stagger:.02,ease:'elastic.out(1,.4)'});};
+  const q=gsap.utils.selector(root);gsap.fromTo(q('.gift-parcel'),{rotation:-14},{rotation:-9,duration:1,ease:'elastic.out(1,.25)'});gsap.fromTo(q('.gift-spark'),{y:-25},{y:0,duration:1.1,stagger:.02,ease:'elastic.out(1,.4)'});}onContinue();};
  const style:ThemeStyle={'--scene-c1':scene.c1,'--scene-c2':scene.c2,'--gift-color':scene.gift,'--ribbon-color':scene.ribbon};
- return <motion.section ref={root} className="portrait-intro carousel-intro" style={style} aria-labelledby="portrait-title" aria-roledescription="carousel" exit={reduced?{}:{opacity:0}} transition={{duration:.35}}
+ return <motion.section ref={root} className="portrait-intro carousel-intro" aria-busy={changing} style={style} aria-labelledby="portrait-title" aria-roledescription="carousel" exit={reduced?{}:{opacity:0}} transition={{duration:.35}}
   onTouchStart={e=>{if(!(e.target as HTMLElement).closest('button,a'))touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}}
   onTouchEnd={e=>{if(!touch.current)return;const dx=e.changedTouches[0].clientX-touch.current.x,dy=e.changedTouches[0].clientY-touch.current.y;touch.current=null;if(Math.max(Math.abs(dx),Math.abs(dy))>50)change(active.current+((Math.abs(dx)>Math.abs(dy)?dx:dy)<0?1:-1));}}>
   <div className="scene-background"/><div ref={flood} className="scene-flood" aria-hidden="true"/>
   <div className="scene-counter"><Snowflake size={18}/><span>CHRISTMAS CHEER</span><i/><span aria-live="polite">0{index+1} / 05</span></div>
   <div className="portrait-dedication"><h1 id="portrait-title" aria-label={scene.lines.join(' ')}>{scene.lines.map((line,i)=><span className="headline-line" key={i}><span>{Array.from(line).map((letter,j)=><span className="headline-letter" key={j} aria-hidden="true" onPointerEnter={e=>{if(!busy.current&&!reduced)gsap.fromTo(e.currentTarget,{scaleY:.78,scaleX:1.12},{scaleY:1,scaleX:1,duration:.9,ease:'elastic.out(1,.35)'});}}>{letter===' '?'\u00a0':letter}</span>)}</span></span>)}</h1></div>
-  <div className="christmas-hero-art"><ChristmasGift onShake={shake} color={scene.gift} silk={scene.ribbon} pose={pose} reduced={!!reduced}/><span className="season-sticker">{scene.sticker[0]}<br/>{scene.sticker[1]}</span></div>
-  <div className="hero-bottom"><p className="scene-description">{scene.description}</p><div className="hero-actions"><span className="letter-count">5 <span>letters to keep</span></span><button className="next-button" onClick={onContinue}>Unwrap your Christmas <ArrowRight size={18}/></button></div><p className="christmas-note">Not a confession. Just a little Christmas cheer.</p></div>
-  <nav className="scene-selector" aria-label="Christmas scenes"><button className="scene-arrow" onClick={()=>change(index-1)} disabled={changing} aria-label="Previous Christmas scene"><ArrowUp size={19}/></button><div className="scene-options">{scenes.map((item,i)=><button key={item.name} className={`scene-option ${i===index?'is-active':''}`} aria-label={item.name} aria-pressed={index===i} disabled={changing} onClick={()=>change(i)} style={{'--mini-color':item.gift,'--mini-ribbon':item.ribbon} as CSSProperties}><span className="mini-gift"><i/><b/></span><span className="scene-option-name">{item.name}</span></button>)}</div><button className="scene-arrow" onClick={()=>change(index+1)} disabled={changing} aria-label="Next Christmas scene"><ArrowDown size={19}/></button></nav>
-  {contactEnabled&&<p className="visit-notice hero-visit">This keepsake notifies its creator when it is viewed. No name or location is shared. Replies are optional.</p>}
+  <div className="christmas-hero-art"><ChristmasGift onOpen={openGift} color={scene.gift} silk={scene.ribbon} pose={pose} reduced={!!reduced}/><button className="season-sticker" onClick={openGift}>TAP TO<br/>OPEN</button></div>
+  <div className="hero-bottom"><p className="scene-description">{scene.description}</p></div>
+  <nav className="scene-selector" aria-label="Choose a gift"><div className="scene-options">
+   {scenes.map((item,i)=><button key={item.name} className={`scene-option ${i===index?'is-active':''}`} aria-label={`Gift ${i+1} of 5`} aria-pressed={index===i} disabled={changing} onClick={()=>change(i)} style={{'--mini-color':item.gift,'--mini-ribbon':item.ribbon} as CSSProperties}><span className="mini-gift"><i/><b/></span></button>)}
+  </div></nav>
  </motion.section>;
 }

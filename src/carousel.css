@@ -181,3 +181,38 @@
 }
 .parcel-render[data-ready]{opacity:1}
 .parcel-render[data-ready] + .parcel-model{visibility:hidden}
+
+.carousel-intro .scene-selector {justify-content:center}
+.carousel-intro .scene-option {transition:transform .4s cubic-bezier(.17,.8,.28,1.3)}
+.carousel-intro .scene-option.is-active {transform:scale(1.34);z-index:2}
+.carousel-intro .scene-option.is-active::before {
+  inset:50% auto auto 50%;width:48px;height:48px;transform:translate(-50%,-50%);
+  background:#ffdf8924;border:2px solid #ffe199;box-shadow:0 3px 10px #12080042;
+}
+.carousel-intro .scene-option.is-active::after {
+  content:'';position:absolute;bottom:-3px;width:12px;height:3px;border-radius:4px;background:#ffe199
+}
+.carousel-intro .season-sticker{cursor:pointer;pointer-events:auto;padding:0}
+.carousel-intro .hero-bottom{bottom:8%}
+@media(max-width:900px) and (orientation:portrait), (max-width:700px){
+ .carousel-intro.portrait-intro{grid-template-rows:auto auto minmax(140px,1fr) auto auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ .carousel-intro .scene-selector{padding:14px 0}
+ .carousel-intro .scene-option.is-active::before{width:40px;height:40px}
+ .carousel-intro .scene-option.is-active::after{bottom:-5px}
+ .carousel-intro .scene-description{text-align:center;justify-self:center}
+}
+@media(orientation:landscape) and (max-height:600px), (orientation:landscape) and (max-width:900px){
+ .carousel-intro.portrait-intro{grid-template-rows:1fr auto auto auto}
+ .carousel-intro .scene-selector{padding:14px 0;grid-area:4/2}
+ .carousel-intro .scene-option.is-active::before{width:37px;height:37px}
+ .carousel-intro .scene-description{grid-area:4/1;text-align:left;align-self:center}
+}
+.envelope-render,.page-render{position:absolute;opacity:0;pointer-events:none;z-index:20;max-width:none}
+.envelope-render{width:125%;height:200%;left:-12.5%;top:-84%}
+.envelope-render[data-ready],.page-render[data-ready]{opacity:1}
+.envelope-render[data-ready] ~ *{opacity:0!important}
+.page-render{inset:0;width:100%;height:100%}
+.letter-paper{position:relative}
+.welcome-screen{background:radial-gradient(ellipse at 50% 52%,#fffdf4,#fff5e8 67%,#f8ead6)}
+.welcome-screen .open-invitation{color:#174d3b;font-weight:500;letter-spacing:.12em}
+.letter-paper .chapter-ornament{color:#b82c3c}
