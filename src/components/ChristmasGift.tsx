@@ -1,5 +1,15 @@
+import { useEffect, useRef } from 'react';
+import type { Pose } from './parcel3d';
 import { Snowflake } from 'lucide-react';
-export default function ChristmasGift({onShake}:{onShake:()=>void}) {
+export default function ChristmasGift({onShake,pose,color,silk,reduced}:{onShake:()=>void;pose:Pose;color:string;silk:string;reduced:boolean}) {
+ const canvas=useRef<HTMLCanvasElement>(null);
+ useEffect(()=>{
+  let cancelled=false,dispose:(()=>void)|undefined;
+  import('./parcel3d').then(({renderParcel})=>{
+   if(!cancelled && canvas.current)dispose=renderParcel(canvas.current,pose,reduced);
+  }).catch(()=>{canvas.current?.removeAttribute('data-ready')});
+  return()=>{cancelled=true;dispose?.()};
+ },[pose,reduced]);
  return <div className="christmas-gift">
   <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs>
     <linearGradient id="satin" x2="100%" y2="30%">
@@ -10,7 +20,8 @@ export default function ChristmasGift({onShake}:{onShake:()=>void}) {
     </radialGradient>
   </defs></svg>
   <svg className="ribbon-burst" viewBox="0 0 900 600" fill="none" aria-hidden="true"><path d="M790 510C665 370 780 180 615 208S582 478 360 320 170 330 35 155" stroke="url(#satin)" strokeWidth="38"/><path d="M795 510C680 460 650 280 525 305S320 120 154 195 85 120 15 88" stroke="url(#satin)" strokeWidth="8"/><path d="M784 505C688 350 685 90 562 102S570 245 432 174" stroke="url(#satin)" strokeWidth="15"/></svg>
-  <button className="gift-parcel" onClick={onShake} aria-label="Shake the Christmas gift"><span className="parcel-model">
+  <button className="gift-parcel" onClick={onShake} aria-label="Shake the Christmas gift"><canvas ref={canvas} aria-hidden="true" className="parcel-render" data-color={color} data-silk={silk}/>
+  <span className="parcel-model">
     <span className="box-back"/><span className="box-side left-wall"/><span className="box-side right-wall"/>
     <span className="box-front"><span className="gift-tag">for you<br/><b>WITH CHEER</b></span></span>
     <span className="gift-lid"><span className="lid-model"><span className="lid-top"/><span className="lid-edge"/><span className="lid-face"/>

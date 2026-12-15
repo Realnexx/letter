@@ -61,3 +61,18 @@ test('wheel and touch change scenes without scrolling the introduction',async({p
  await expect(page.locator('#portrait-title')).toHaveAccessibleName('WARM WISHES');
  expect(await page.evaluate(()=>scrollY)).toBe(0);
 });
+
+test('WebGL gift renders, changes colour and keeps a usable fallback on context loss',async({page})=>{
+ await page.setViewportSize({width:375,height:812});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/?preview=1');
+ const canvas=page.locator('.parcel-render');
+ await expect(canvas).toHaveAttribute('data-ready','true',{timeout:12000});
+ await expect(page.locator('.parcel-model')).toBeHidden();
+ await page.getByRole('button',{name:'Peace and joy',exact:true}).click();
+ await expect(canvas).toHaveAttribute('data-color','#164d3c');
+ await canvas.evaluate(el=>el.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
+ await expect(page.locator('.parcel-model')).toBeVisible();
+ await page.getByRole('button',{name:'Unwrap your Christmas'}).click();
+ await expect(page.getByRole('button',{name:'Open your Christmas letter'})).toBeVisible();
+});

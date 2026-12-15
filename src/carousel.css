@@ -172,3 +172,12 @@
   .hero-actions .next-button{min-height:42px;font-size:12px;flex:1}
   .carousel-intro .hero-visit{grid-area:5/1/6/3;max-width:none;font:10px/1.35 'DM Sans';padding-top:5px}
 }
+
+/* Keep the semantic button and CSS parcel available without WebGL. */
+.parcel-render {
+  position:absolute; pointer-events:none; width:200%; height:230cqw;
+  left:-50%; top:calc(50% - 149cqw); max-width:none;
+  opacity:0; transition:opacity .22s ease;
+}
+.parcel-render[data-ready]{opacity:1}
+.parcel-render[data-ready] + .parcel-model{visibility:hidden}
