@@ -1,6 +1,6 @@
 # A Christmas for You
 
-An anonymous Christmas keepsake with five letters, an animated gift and envelope, continuous Christmas music, and a printable QR invitation. Built with React, TypeScript, Vite, GSAP, Motion and Howler.
+An anonymous Christmas keepsake with five letters, a five-scene full-screen gift carousel and animated envelope, continuous Christmas music, and a printable QR invitation. Built with React, TypeScript, Vite, GSAP, Motion and Howler.
 
 ## Run
 
